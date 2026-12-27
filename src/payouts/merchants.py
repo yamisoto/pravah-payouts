@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -39,6 +40,11 @@ def mask_account_number(account_number: str, visible: int = 4) -> str:
     if len(digits) <= visible:
         return "X" * len(digits)
     return "X" * (len(digits) - visible) + digits[-visible:]
+
+
+def missing_gstin(merchants: Iterable[Merchant]) -> list[str]:
+    """IDs of merchants with no GSTIN on file; finance chases these before invoicing."""
+    return [m.id for m in merchants if m.gstin == None]
 
 
 def payable(merchant: Merchant) -> bool:
