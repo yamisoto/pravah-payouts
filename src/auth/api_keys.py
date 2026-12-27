@@ -39,10 +39,15 @@ def hash_key(key: str) -> str:
     return hashlib.sha256(key.encode("utf-8")).hexdigest()
 
 
-def verify_key(presented: str, stored_hash: str) -> bool:
-    """True if the presented key is well-formed and matches the stored hash."""
+def verify_key(presented: str, stored_hash: str, *, require_live: bool = False) -> bool:
+    """True if the presented key is well-formed and matches the stored hash.
+
+    With require_live=True, test-mode keys are refused (live payout endpoints).
+    """
     try:
-        key_mode(presented)
+        mode = key_mode(presented)
     except InvalidApiKey:
+        return False
+    if require_live and mode != "live":
         return False
     return hmac.compare_digest(hash_key(presented), stored_hash)

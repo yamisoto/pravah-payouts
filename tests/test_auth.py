@@ -19,6 +19,13 @@ def test_malformed_key_does_not_verify():
     assert not verify_key("", hash_key(""))
 
 
+def test_require_live_refuses_test_keys():
+    test_key = generate_key("test")
+    assert not verify_key(test_key, hash_key(test_key), require_live=True)
+    live_key = generate_key("live")
+    assert verify_key(live_key, hash_key(live_key), require_live=True)
+
+
 def test_key_mode():
     assert key_mode(generate_key("live")) == "live"
     assert key_mode(generate_key("test")) == "test"
