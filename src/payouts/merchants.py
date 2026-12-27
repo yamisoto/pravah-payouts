@@ -31,6 +31,16 @@ def merchants_by_city(merchants: Iterable[Merchant], city: str) -> list[Merchant
     return sorted(found, key=lambda m: m.name.casefold())
 
 
+def mask_account_number(account_number: str, visible: int = 4) -> str:
+    """Hide all but the last `visible` digits, e.g. XXXXXXXX4455."""
+    if visible < 0:
+        raise ValueError("visible must not be negative")
+    digits = account_number.strip()
+    if len(digits) <= visible:
+        return "X" * len(digits)
+    return "X" * (len(digits) - visible) + digits[-visible:]
+
+
 def payable(merchant: Merchant) -> bool:
     """A merchant can be paid out only with a valid IFSC and a non-empty account number."""
     return is_valid_ifsc(merchant.ifsc) and bool(merchant.account_number.strip())
