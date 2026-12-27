@@ -1,4 +1,12 @@
-from payouts.merchants import Merchant, is_valid_ifsc, merchants_by_city, payable
+import pytest
+
+from payouts.merchants import (
+    Merchant,
+    is_valid_ifsc,
+    mask_account_number,
+    merchants_by_city,
+    payable,
+)
 
 MERCHANTS = [
     Merchant("m1", "Sharma Kirana", "Pune", "PRVH0001234", "001122334455"),
@@ -17,6 +25,17 @@ def test_valid_and_invalid_ifsc():
 def test_merchants_by_city_is_case_insensitive_and_sorted():
     found = merchants_by_city(MERCHANTS, "PUNE")
     assert [m.id for m in found] == ["m2", "m1"]
+
+
+def test_mask_account_number_keeps_last_four():
+    assert mask_account_number(" 001122334455 ") == "XXXXXXXX4455"
+    assert mask_account_number("001122334455", visible=2) == "XXXXXXXXXX55"
+
+
+def test_mask_short_account_number_hides_everything():
+    assert mask_account_number("1234") == "XXXX"
+    with pytest.raises(ValueError):
+        mask_account_number("1234", visible=-1)
 
 
 def test_payable_needs_ifsc_and_account():
