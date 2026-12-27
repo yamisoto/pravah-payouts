@@ -1,0 +1,36 @@
+"""Merchant records and the checks we run before paying a merchant out."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+from dataclasses import dataclass
+
+# 4 letters (bank), a literal 0, then 6 letters or digits (branch).
+IFSC_PATTERN = re.compile(r"^[A-Z]{4}0[A-Z0-9]{6}$")
+
+
+@dataclass(frozen=True)
+class Merchant:
+    id: str
+    name: str
+    city: str
+    ifsc: str
+    account_number: str
+    gstin: str | None = None
+
+
+def is_valid_ifsc(code: str) -> bool:
+    return bool(IFSC_PATTERN.fullmatch(code.strip().upper()))
+
+
+def merchants_by_city(merchants: Iterable[Merchant], city: str) -> list[Merchant]:
+    """Merchants in a city (case-insensitive), sorted by name, for the ops dashboard."""
+    wanted = city.strip().casefold()
+    found = [m for m in merchants if m.city.strip().casefold() == wanted]
+    return sorted(found, key=lambda m: m.name.casefold())
+
+
+def payable(merchant: Merchant) -> bool:
+    """A merchant can be paid out only with a valid IFSC and a non-empty account number."""
+    return is_valid_ifsc(merchant.ifsc) and bool(merchant.account_number.strip())

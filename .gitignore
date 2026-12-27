@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.sqlite3
+# macOS metadata files written on some disks
+._*
+.DS_Store

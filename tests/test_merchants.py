@@ -1,0 +1,25 @@
+from payouts.merchants import Merchant, is_valid_ifsc, merchants_by_city, payable
+
+MERCHANTS = [
+    Merchant("m1", "Sharma Kirana", "Pune", "PRVH0001234", "001122334455"),
+    Merchant("m2", "aroma cloud kitchen", "pune ", "KSTB0A12B34", "998877665544"),
+    Merchant("m3", "Indigo Threads", "Jaipur", "PRVH0009876", "123412341234"),
+]
+
+
+def test_valid_and_invalid_ifsc():
+    assert is_valid_ifsc("PRVH0001234")
+    assert is_valid_ifsc(" prvh0001234 ")
+    assert not is_valid_ifsc("PRVH1001234")  # fifth character must be 0
+    assert not is_valid_ifsc("PRV0001234")
+
+
+def test_merchants_by_city_is_case_insensitive_and_sorted():
+    found = merchants_by_city(MERCHANTS, "PUNE")
+    assert [m.id for m in found] == ["m2", "m1"]
+
+
+def test_payable_needs_ifsc_and_account():
+    assert payable(MERCHANTS[0])
+    assert not payable(Merchant("m4", "No Account", "Pune", "PRVH0001234", "  "))
+    assert not payable(Merchant("m5", "Bad IFSC", "Pune", "XX", "001122334455"))

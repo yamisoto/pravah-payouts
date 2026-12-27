@@ -1,0 +1,18 @@
+[project]
+name = "pravah-payouts"
+version = "0.4.0"
+description = "Fees, T+1 settlement and merchant payouts for Pravah Payments (fictional demo app)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# macOS writes "._name" metadata files on some disks; they are not source code.
+extend-exclude = ["._*", "**/._*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B"]
