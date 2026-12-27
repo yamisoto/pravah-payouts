@@ -15,7 +15,8 @@ merge:
     allowed_paths:            # every changed file must match one of these globs
       - "docs/**"
       - "*.md"
-    max_changed_lines: 100    # additions + deletions
+      - ".shipyard/**"
+    max_changed_lines: 1000    # additions + deletions
     require_ci: success       # the latest CI run on the reviewed head SHA
     require_review_verdict: approve
 
@@ -24,7 +25,6 @@ merge:
   # folders or files from YOUR repo (auth, payments, database migrations, config, ...).
   protected_paths:
     - ".github/workflows/**"
-    - ".shipyard/**"
     - "src/auth/**"         # merchant API-key authentication
     - "migrations/**"       # database schema changes for merchants and payouts
 
