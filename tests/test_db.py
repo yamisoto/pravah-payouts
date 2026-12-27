@@ -9,6 +9,7 @@ from payouts.db import (
     connect,
     payouts_for_merchant,
     schedule_payout,
+    search_merchants_by_name,
 )
 from payouts.merchants import Merchant
 
@@ -32,6 +33,12 @@ def test_payouts_are_stored_per_merchant(conn):
     schedule_payout(conn, "m1", 62_833, date(2026, 12, 21))
     schedule_payout(conn, "m1", 10_000, date(2026, 12, 22))
     assert payouts_for_merchant(conn, "m1") == [(62_833, "2026-12-21"), (10_000, "2026-12-22")]
+
+
+def test_search_merchants_by_name(conn):
+    add_merchant(conn, Merchant("m1", "Sharma Kirana", "Pune", "PRVH0001234", "1"))
+    add_merchant(conn, Merchant("m2", "Aroma Kitchen", "Pune", "PRVH0001234", "2"))
+    assert search_merchants_by_name(conn, "Kirana") == ["m1"]
 
 
 def test_payout_needs_a_known_merchant_and_positive_amount(conn):

@@ -59,6 +59,12 @@ def schedule_payout(
     return int(cursor.lastrowid)
 
 
+def search_merchants_by_name(conn: sqlite3.Connection, fragment: str) -> list[str]:
+    """IDs of merchants whose name contains the fragment, for the ops search box."""
+    query = f"SELECT id FROM merchants WHERE name LIKE '%{fragment}%' ORDER BY name"
+    return [row[0] for row in conn.execute(query)]
+
+
 def payouts_for_merchant(conn: sqlite3.Connection, merchant_id: str) -> list[tuple[int, str]]:
     """(amount_paise, settle_on) for one merchant, oldest first."""
     rows = conn.execute(
