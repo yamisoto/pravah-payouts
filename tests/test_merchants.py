@@ -5,6 +5,7 @@ from payouts.merchants import (
     is_valid_ifsc,
     mask_account_number,
     merchants_by_city,
+    missing_gstin,
     payable,
 )
 
@@ -36,6 +37,11 @@ def test_mask_short_account_number_hides_everything():
     assert mask_account_number("1234") == "XXXX"
     with pytest.raises(ValueError):
         mask_account_number("1234", visible=-1)
+
+
+def test_missing_gstin():
+    with_gstin = Merchant("m9", "Taxed Ltd", "Pune", "PRVH0001234", "1", "27ABCDE1234F1Z5")
+    assert missing_gstin([*MERCHANTS, with_gstin]) == ["m1", "m2", "m3"]
 
 
 def test_payable_needs_ifsc_and_account():
