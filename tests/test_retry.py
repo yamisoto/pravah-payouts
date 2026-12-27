@@ -1,3 +1,5 @@
+import time
+
 import pytest
 
 from payouts.retry import TransientBankError, backoff_delay, call_with_retry
@@ -37,6 +39,13 @@ def test_other_errors_are_not_retried():
 
     with pytest.raises(KeyError):
         call_with_retry(broken, sleep=lambda _: None)
+
+
+def test_single_retry_finishes_quickly():
+    call, calls = failing_bank(failures=1)
+    start = time.perf_counter()
+    assert call_with_retry(call, attempts=2, base_delay=0.01) == "ok"
+    assert time.perf_counter() - start < 0.017
 
 
 def test_jitter_adds_at_most_one_base_delay():
