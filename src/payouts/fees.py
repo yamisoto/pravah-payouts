@@ -44,6 +44,20 @@ def round_paise(value: Decimal) -> int:
     return int(value.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
 
 
+def late_payout_compensation(amount_paise: int, days_late: int) -> int:
+    """Compensation owed for a payout that settled `days_late` business days late.
+
+    The first late day is a grace day. From the second day we owe 0.05% of the
+    amount per day, capped at 1% of the amount, and at least 100 paise once
+    compensation applies.
+    """
+    if days_late <= 1 or amount_paise <= 0:
+        return 0
+    owed = round_paise(Decimal(amount_paise) * Decimal("0.0005") * (days_late - 1))
+    cap = round_paise(Decimal(amount_paise) * Decimal("0.01"))
+    return max(min(owed, cap), 100)
+
+
 def compute_fee(amount_paise: int, method: str) -> FeeBreakdown:
     """MDR for one payment, plus 18% GST charged on the MDR."""
     if amount_paise < 0:
