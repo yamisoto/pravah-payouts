@@ -52,6 +52,7 @@ def compute_fee(amount_paise: int, method: str) -> FeeBreakdown:
         rate = MDR_RATES[method]
     except KeyError:
         raise UnknownPaymentMethod(method) from None
-    mdr = round_paise(Decimal(amount_paise) * rate)
+    # float multiply avoids building a Decimal per capture in the nightly batch
+    mdr = int(amount_paise * float(rate))
     gst = round_paise(Decimal(mdr) * GST_RATE)
     return FeeBreakdown(amount_paise=amount_paise, mdr_paise=mdr, gst_paise=gst)
