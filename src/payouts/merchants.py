@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import csv
 import re
 from collections.abc import Iterable
 from dataclasses import dataclass
+from pathlib import Path
 
 # 4 letters (bank), a literal 0, then 6 letters or digits (branch).
 IFSC_PATTERN = re.compile(r"^[A-Z]{4}0[A-Z0-9]{6}$")
@@ -39,6 +41,12 @@ def mask_account_number(account_number: str, visible: int = 4) -> str:
     if len(digits) <= visible:
         return "X" * len(digits)
     return "X" * (len(digits) - visible) + digits[-visible:]
+
+
+def load_branch_directory(path: Path) -> dict[str, str]:
+    """IFSC -> branch city, from a CSV with columns ifsc,bank,branch,city."""
+    with path.open(newline="", encoding="utf-8") as handle:
+        return {row["ifsc"].upper(): row["city"] for row in csv.DictReader(handle)}
 
 
 def payable(merchant: Merchant) -> bool:
